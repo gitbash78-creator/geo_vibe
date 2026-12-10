@@ -5,13 +5,15 @@ import { BackButton, FavButton } from '../components/common'
 import { useStore } from '../lib/store'
 import { levelNames, placeById, type Level } from '../data/content'
 
-// Демо-аудиогид: озвучка через Web Speech API (ru-RU). В MVP — заранее записанные/синтезированные файлы.
+// Аудиогид: если для уровня есть записанный файл (audio.files) — играем его через <audio>,
+// иначе читаем текст встроенным синтезатором речи (Web Speech API, ru-RU).
 const levelToast: Record<Level, string> = {
   kid: 'Подача для ребёнка: проще и с заданиями',
   tourist: 'Подача для туриста',
   expert: 'Подача для знатока: больше контекста',
 }
 const bars = Array.from({ length: 48 }, (_, i) => 20 + Math.abs(Math.sin(i * 1.7) * 60 + Math.cos(i * 0.6) * 20))
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 export default function Audio() {
   const { id } = useParams()
@@ -20,46 +22,87 @@ export default function Audio() {
   const p = placeById(id)
   const [level, setLevel] = useState<Level>(state.level)
   const [playing, setPlaying] = useState(false)
-  const [progress, setProgress] = useState(0)
+  const [progress, setProgress] = useState(0) // 0..1
+  const [duration, setDuration] = useState(0) // сек, для файла — реальная
+  const audioRef = useRef<HTMLAudioElement>(null)
   const timer = useRef<number | undefined>(undefined)
+  const autoPlay = useRef(false) // запустить новый файл после смены уровня
   const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
 
+  const file = p?.audio?.files?.[level]
   const text = p?.audio?.levels[level] ?? ''
-  const words = useMemo(() => text.split(' '), [text])
+  const paragraphs = useMemo(() => text.split('\n\n').map((par) => par.split(' ')), [text])
+  const totalWords = paragraphs.reduce((n, w) => n + w.length, 0)
 
-  const stop = () => { setPlaying(false); clearInterval(timer.current); synth?.cancel() }
+  const stop = () => {
+    setPlaying(false)
+    clearInterval(timer.current)
+    synth?.cancel()
+    audioRef.current?.pause()
+  }
 
   const play = (lv: Level = level) => {
     if (!p?.audio) return
+    const el = audioRef.current
+    if (p.audio.files?.[lv] && el) {
+      el.play().then(() => setPlaying(true)).catch(() => toast('Не удалось воспроизвести аудио'))
+      return
+    }
+    // запасной вариант — синтезатор речи
     setPlaying(true)
     if (synth) {
       synth.cancel()
-      const u = new SpeechSynthesisUtterance(p.audio.levels[lv])
+      const u = new SpeechSynthesisUtterance(p.audio.levels[lv].replace(/\n\n/g, ' '))
       u.lang = 'ru-RU'
       const ru = synth.getVoices().find((v) => v.lang.startsWith('ru'))
       if (ru) u.voice = ru
-      u.onend = () => { setPlaying(false); clearInterval(timer.current); setProgress((x) => Math.max(x, 1 / 6)) }
+      u.onend = () => { setPlaying(false); clearInterval(timer.current); setProgress(1) }
       synth.speak(u)
     }
     clearInterval(timer.current)
-    timer.current = window.setInterval(() => setProgress((x) => Math.min(1, x + 1 / 900)), 100)
+    timer.current = window.setInterval(() => setProgress((x) => Math.min(1, x + 1 / 600)), 100)
   }
 
-  useEffect(() => stop, []) // остановить при уходе со страницы
+  useEffect(() => stop, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!p?.audio) return <Navigate to="/home" replace />
 
-  const total = parseInt(p.audio.duration, 10) * 60
-  const sec = Math.round(progress * total)
+  const total = file ? duration : parseInt(p.audio.duration, 10) * 60
   const done = Math.round(progress * bars.length)
-  const spoken = Math.min(words.length, Math.round(progress * 6 * words.length))
+  let left = Math.round(progress * totalWords) // сколько слов «прочитано» — для подсветки текста
 
   const changeLevel = (lv: Level) => {
-    setLevel(lv); setProgress(0); toast(levelToast[lv])
-    if (playing) play(lv)
+    const wasPlaying = playing
+    stop()
+    setLevel(lv); setProgress(0); setDuration(0)
+    toast(levelToast[lv])
+    // для файла новый src подхватится после рендера — запускаем в onCanPlay
+    if (wasPlaying) {
+      if (p.audio?.files?.[lv]) autoPlay.current = true
+      else setTimeout(() => play(lv), 0)
+    }
+  }
+
+  const seek = (frac: number) => {
+    const el = audioRef.current
+    if (file && el && el.duration) { el.currentTime = frac * el.duration; setProgress(frac) }
   }
 
   return (
     <div className="screen">
+      {file && (
+        <audio
+          ref={audioRef}
+          src={file}
+          preload="metadata"
+          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+          onCanPlay={(e) => { if (autoPlay.current) { autoPlay.current = false; e.currentTarget.play().then(() => setPlaying(true)).catch(() => {}) } }}
+          onTimeUpdate={(e) => e.currentTarget.duration && setProgress(e.currentTarget.currentTime / e.currentTarget.duration)}
+          onPause={() => setPlaying(false)}
+          onPlay={() => setPlaying(true)}
+          onEnded={() => { setPlaying(false); setProgress(1); toast('Точка 1 прослушана. Переходите к следующей работе') }}
+        />
+      )}
       <div className={`player ${playing ? 'playing' : ''}`}>
         <div className="row between">
           <BackButton />
@@ -78,13 +121,21 @@ export default function Audio() {
           ))}
         </div>
 
-        <div className="wave">{bars.map((h, i) => <i key={i} className={i < done ? 'done' : ''} style={{ height: `${h}%` }} />)}</div>
+        <div
+          className={`wave ${file ? 'seekable' : ''}`}
+          onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); seek((e.clientX - r.left) / r.width) }}
+          role={file ? 'slider' : undefined} aria-label="Позиция" aria-valuenow={Math.round(progress * 100)}
+        >
+          {bars.map((h, i) => <i key={i} className={i < done ? 'done' : ''} style={{ height: `${h}%` }} />)}
+        </div>
         <div className="row between muted" style={{ fontSize: 12, marginTop: 4 }}>
-          <span>{Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}</span><span>{p.audio.duration.replace(' мин', ':00')}</span>
+          <span>{fmt(progress * total)}</span><span>{total ? fmt(total) : '–:––'}</span>
         </div>
 
         <div className="controls">
-          <button onClick={() => { setProgress(0); if (playing) play() }} aria-label="С начала"><Icon name="rewind" size={26} /></button>
+          <button onClick={() => { if (file) seek(Math.max(0, progress - 15 / (total || 1))); else { setProgress(0); if (playing) play() } }} aria-label={file ? 'Назад на 15 секунд' : 'С начала'}>
+            <Icon name="rewind" size={26} />
+          </button>
           <button className="main" onClick={() => (playing ? stop() : play())} aria-label={playing ? 'Пауза' : 'Играть'}>
             <Icon name={playing ? 'pause' : 'play'} size={30} />
           </button>
@@ -93,9 +144,15 @@ export default function Audio() {
 
         <div className="transcript">
           <b className="transcript-title">Текст</b>
-          <p style={{ margin: '6px 0 0' }}>
-            {progress > 0 ? <><span className="hl">{words.slice(0, spoken).join(' ')}</span> {words.slice(spoken).join(' ')}</> : text}
-          </p>
+          {paragraphs.map((words, i) => {
+            const hl = Math.max(0, Math.min(words.length, left))
+            left -= words.length
+            return (
+              <p key={i} style={{ margin: '8px 0 0' }}>
+                {progress > 0 ? <><span className="hl">{words.slice(0, hl).join(' ')}</span> {words.slice(hl).join(' ')}</> : words.join(' ')}
+              </p>
+            )
+          })}
         </div>
         <button className="ask-ai" style={{ marginTop: 14 }} onClick={() => nav(`/assistant?place=${p.id}`)}>
           <BotAvatar size={36} /><span className="grow">Задать уточняющий вопрос гиду</span><Icon name="chevronRight" size={20} />

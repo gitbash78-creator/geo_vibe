@@ -554,3 +554,4 @@ a { color: inherit; text-decoration: none; }
   .install-sheet { border-radius: 26px; padding-bottom: 20px; }
   .install-arrow { display: none; }
 }
+.wave.seekable { cursor: pointer; }
