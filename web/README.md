@@ -42,6 +42,7 @@ VITE_MAPBOX_TOKEN=pk....
 
 - **Vercel:** импортируйте папку `web`, добавьте переменную `VITE_MAPBOX_TOKEN` в Settings → Environment Variables. Файл `vercel.json` уже настраивает SPA-роутинг.
 - **Netlify:** build command `npm run build`, publish directory `dist`, та же переменная окружения. Файл `public/_redirects` уже настроен. Можно и просто перетащить локально собранную папку `dist` на app.netlify.com/drop: токен уже будет внутри сборки.
+- **GitHub Pages:** файл `.github/workflows/deploy.yml` в корне репозитория собирает `web/` и публикует его при каждом push в `main`. Один раз нужно: (1) Settings → Pages → Source: **GitHub Actions**; (2) Settings → Secrets and variables → Actions → New repository secret `VITE_MAPBOX_TOKEN`. Адрес сайта: `https://<логин>.github.io/<репозиторий>/`.
 - В аккаунте Mapbox (Access tokens) ограничьте токен доменом хостинга (URL restrictions). Токен публичный и всё равно виден в браузере, а ограничение не даст использовать его на чужих сайтах.
 
 Следующие шаги к MVP: бэкенд (Supabase или Node + Postgres) для контента площадок и профилей, CMS для партнёров, LLM-эндпоинт для помощника, аналитика.

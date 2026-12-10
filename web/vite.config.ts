@@ -2,7 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// VITE_BASE=/geo_vibe/ для GitHub Pages; по умолчанию корень (Vercel, Netlify, локально)
 export default defineConfig({
+  base: process.env.VITE_BASE || '/',
   build: { chunkSizeWarningLimit: 2100 },
   plugins: [
     react(),
@@ -14,7 +16,8 @@ export default defineConfig({
         short_name: 'CultCode',
         description: 'Малые выставки, карта культурных мест, аудиогиды и ИИ-подбор маршрута.',
         lang: 'ru',
-        start_url: '/',
+        start_url: './',
+        scope: './',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#FBFDF7',

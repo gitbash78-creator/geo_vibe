@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useState, type MouseEvent } from 'react'
 import { Icon } from './Icon'
 import { useStore } from '../lib/store'
+import { asset } from '../lib/asset'
 import type { Place } from '../data/content'
 
 export function TabBar() {
@@ -123,7 +124,7 @@ export function SiteFooter() {
         <div>
           <b>О проекте</b>
           <span className="muted">MVP-прототип · Санкт-Петербург, 2026</span>
-          <a href="/img/photos/CREDITS.md" target="_blank" rel="noreferrer">Фото: Wikimedia Commons (CC)</a>
+          <a href={asset('img/photos/CREDITS.md')} target="_blank" rel="noreferrer">Фото: Wikimedia Commons (CC)</a>
         </div>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { useStore } from '../lib/store'
+import { asset } from '../lib/asset'
 import { interests, levelNames, type Level } from '../data/content'
 
 export function Welcome() {
@@ -11,7 +12,7 @@ export function Welcome() {
       <div className="logo">Cult<b>Code</b></div>
       <h2>Ваш личный<br />культурный гид<br />по Петербургу</h2>
       <p className="onb-lead desk-only">Малые выставки, карта культурных мест, аудиогиды, которые подстраиваются под вас, и ИИ-помощник, который соберёт маршрут на свободный вечер.</p>
-      <div className="art"><img src="/img/photos/spb-panorama.jpg" className="desk-only" alt="" /><img src="/img/spb.jpg" className="mob-only" alt="Петропавловская крепость и мост через Неву" /></div>
+      <div className="art"><img src={asset('img/photos/spb-panorama.jpg')} className="desk-only" alt="" /><img src={asset('img/spb.jpg')} className="mob-only" alt="Петропавловская крепость и мост через Неву" /></div>
       <div className="bottom">
         <button className="btn block" onClick={() => nav('/onboarding/interests')}>Начать <Icon name="arrowRight" /></button>
         <div className="dots"><i className="on" /><i /><i /><i /></div>

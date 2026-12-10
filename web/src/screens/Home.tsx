@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BotAvatar, Icon, type IconName } from '../components/Icon'
 import { PlaceCard, SiteFooter, TabBar } from '../components/common'
 import { canInstall, promptInstall } from '../lib/store'
+import { asset } from '../lib/asset'
 import { categories, places } from '../data/content'
 
 const catTarget: Record<string, string> = { exhibitions: 'Выставки', galleries: 'Галереи', walks: 'Прогулки', lectures: 'Лекции' }
@@ -47,7 +48,7 @@ export default function Home() {
             </div>
 
             <Link className="hero" to={`/search?cat=${encodeURIComponent('Выставки')}`}>
-              <img src="/img/photos/gallery-interior.jpg" alt="" />
+              <img src={asset('img/photos/gallery-interior.jpg')} alt="" />
               <div className="content">
                 <span className="badge">Выставки недели</span>
                 <h3>Камерные выставки<br />Петербурга</h3>

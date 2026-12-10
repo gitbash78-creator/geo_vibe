@@ -1,3 +1,4 @@
+import { asset } from '../lib/asset'
 // Демо-данные MVP (без БД). В продакшене — облачная база контента (API).
 export type Level = 'kid' | 'tourist' | 'expert'
 export type PlaceType = 'Музеи' | 'Выставки' | 'Галереи' | 'Культурные места' | 'Лекции' | 'Кофейни' | 'Парки'
@@ -57,13 +58,13 @@ const raw = {
       address: 'наб. реки Фонтанки, 24',
       coords: [59.9365, 30.3418],
       rating: 4.8, reviews: 320, popular: true, distance: '1,2 км',
-      img: '/img/gallery.jpg', thumb: '/img/hall2.jpg',
+      img: asset('img/gallery.jpg'), thumb: asset('img/hall2.jpg'),
       hours: 'Вт–Вс 12:00–20:00', howTo: '5 мин от м. Гостиный двор', price: 'Вход 300 ₽',
       small: true,
       description: 'Галерея на Фонтанке — камерное пространство для современного искусства. Здесь проходят выставки молодых и известных художников, лекции, встречи и специальные события. Пространство занимает анфиладу бывших купеческих комнат с окнами на реку: свет здесь меняется в течение дня, и кураторы строят экспозиции с учётом этого.',
       exhibition: {
         title: '«Тихий свет»', dates: '12 мая — 28 июля 2026',
-        text: 'Современные художники о близости, доме и городе.', img: '/img/tihiy-svet.jpg',
+        text: 'Современные художники о близости, доме и городе.', img: asset('img/tihiy-svet.jpg'),
       },
       audio: {
         title: 'Аудиогид «Тихий свет»', duration: '18 мин', stops: 6,
@@ -82,10 +83,10 @@ const raw = {
       address: 'наб. Адмиралтейского канала, 2',
       coords: [59.9293, 30.2887],
       rating: 4.9, reviews: 1840, popular: true, distance: '680 м',
-      img: '/img/photos/new-holland.jpg', thumb: '/img/photos/new-holland.jpg',
+      img: asset('img/photos/new-holland.jpg'), thumb: asset('img/photos/new-holland.jpg'),
       hours: 'Ежедневно 9:00–22:00', howTo: '12 мин от м. Адмиралтейская', price: 'Вход свободный',
       description: 'Остров в центре города, где в XVIII веке хранили корабельный лес. Сегодня здесь выставки, лекции, книжный магазин, сад и лучшие закаты на Мойке.',
-      exhibition: { title: '«Город на воде»', dates: '1 июня — 31 августа 2026', text: 'Архитектура и история острова в фотографиях и макетах.', img: '/img/photos/new-holland.jpg' },
+      exhibition: { title: '«Город на воде»', dates: '1 июня — 31 августа 2026', text: 'Архитектура и история острова в фотографиях и макетах.', img: asset('img/photos/new-holland.jpg') },
       audio: {
         title: 'Аудиогид по острову', duration: '25 мин', stops: 8,
         levels: {
@@ -103,11 +104,11 @@ const raw = {
       address: 'ул. Рубинштейна, 8',
       coords: [59.9312, 30.3462],
       rating: 4.7, reviews: 96, distance: '900 м',
-      img: '/img/photos/exhibition-graphics.jpg', thumb: '/img/photos/exhibition-graphics.jpg',
+      img: asset('img/photos/exhibition-graphics.jpg'), thumb: asset('img/photos/exhibition-graphics.jpg'),
       hours: 'Ср–Вс 13:00–21:00', howTo: '7 мин от м. Достоевская', price: 'Вход 250 ₽',
       small: true,
       description: 'Небольшая выставка графики в двух залах бывшей коммунальной квартиры. Работы двадцати авторов — от линогравюры до цифровой графики.',
-      exhibition: { title: '«Линии»', dates: '3 апреля — 15 июня 2026', text: 'Графика молодых петербургских авторов.', img: '/img/photos/exhibition-graphics.jpg' },
+      exhibition: { title: '«Линии»', dates: '3 апреля — 15 июня 2026', text: 'Графика молодых петербургских авторов.', img: asset('img/photos/exhibition-graphics.jpg') },
       audio: { title: 'Аудиогид «Линии»', duration: '12 мин', stops: 4, levels: {
         kid: 'Все эти картины нарисованы только линиями! Попробуй посчитать, сколько линий на самой маленькой работе.',
         tourist: 'Выставка «Линии» — это двадцать молодых художников и один инструмент: линия. Каждая работа — попытка рассказать о городе минимальными средствами.',
@@ -121,10 +122,10 @@ const raw = {
       address: 'Лиговский пр., 74',
       coords: [59.9218, 30.3555],
       rating: 4.6, reviews: 210, distance: '1,8 км',
-      img: '/img/photos/lecture.jpg', thumb: '/img/photos/courtyard.jpg',
+      img: asset('img/photos/lecture.jpg'), thumb: asset('img/photos/courtyard.jpg'),
       hours: 'Чт, Сб 19:00', howTo: '6 мин от м. Лиговский проспект', price: 'от 500 ₽',
       description: 'Цикл лекций о малоизвестных зданиях и дворах Петербурга. После лекции — короткая прогулка с лектором.',
-      exhibition: { title: 'Лекция «Дворы-колодцы»', dates: 'Каждую субботу', text: 'Как появились знаменитые петербургские дворы.', img: '/img/photos/courtyard.jpg' },
+      exhibition: { title: 'Лекция «Дворы-колодцы»', dates: 'Каждую субботу', text: 'Как появились знаменитые петербургские дворы.', img: asset('img/photos/courtyard.jpg') },
       audio: { title: 'Запись лекции', duration: '40 мин', stops: 1, levels: {
         kid: 'Дворы-колодцы похожи на коробки без крышки. Если встать в центре и посмотреть вверх, увидишь маленький кусочек неба.',
         tourist: 'Дворы-колодцы появились в XIX веке, когда земля в центре стала очень дорогой и застройщики использовали каждый метр.',
@@ -138,26 +139,26 @@ const raw = {
       address: 'Литейный пр., 57',
       coords: [59.9381, 30.3485],
       rating: 4.8, reviews: 540, distance: '1,4 км',
-      img: '/img/photos/coffee-books.jpg', thumb: '/img/photos/coffee-books.jpg',
+      img: asset('img/photos/coffee-books.jpg'), thumb: asset('img/photos/coffee-books.jpg'),
       hours: 'Ежедневно 10:00–22:00', howTo: '8 мин от м. Маяковская', price: '',
       description: 'Уютная кофейня при книжном магазине — хорошее место для паузы между выставками.',
     },
     {
       id: 'hermitage', name: 'Эрмитаж', subtitle: 'Государственный музей', type: 'Музеи', tags: ['Музей'],
       address: 'Дворцовая пл., 2', coords: [59.9398, 30.3146], rating: 4.9, reviews: 25000, distance: '2,1 км',
-      img: '/img/photos/hermitage.jpg', thumb: '/img/photos/hermitage.jpg', hours: 'Вт–Вс 10:30–18:00', howTo: '10 мин от м. Адмиралтейская', price: 'от 500 ₽',
+      img: asset('img/photos/hermitage.jpg'), thumb: asset('img/photos/hermitage.jpg'), hours: 'Вт–Вс 10:30–18:00', howTo: '10 мин от м. Адмиралтейская', price: 'от 500 ₽',
       description: 'Один из крупнейших художественных музеев мира. В CultCode — как ориентир для маршрутов по малым выставкам рядом.',
     },
     {
       id: 'kunstkamera', name: 'Кунсткамера', subtitle: 'Музей антропологии и этнографии', type: 'Музеи', tags: ['Музей', 'Необычное'],
       address: 'Университетская наб., 3', coords: [59.9415, 30.3046], rating: 4.6, reviews: 9800, distance: '2,6 км',
-      img: '/img/photos/kunstkamera.jpg', thumb: '/img/photos/kunstkamera.jpg', hours: 'Вт–Вс 11:00–19:00', howTo: '15 мин от м. Адмиралтейская', price: 'от 300 ₽',
+      img: asset('img/photos/kunstkamera.jpg'), thumb: asset('img/photos/kunstkamera.jpg'), hours: 'Вт–Вс 11:00–19:00', howTo: '15 мин от м. Адмиралтейская', price: 'от 300 ₽',
       description: 'Первый музей России, основанный Петром I.',
     },
     {
       id: 'letniy', name: 'Летний сад', subtitle: 'Сад и мраморная скульптура', type: 'Парки', tags: ['Прогулка', 'Сад'],
       address: 'наб. Кутузова', coords: [59.9447, 30.3369], rating: 4.8, reviews: 7600, distance: '1,9 км',
-      img: '/img/photos/letniy-sad.jpg', thumb: '/img/photos/letniy-sad.jpg', hours: 'Ежедневно 10:00–22:00', howTo: '15 мин от м. Гостиный двор', price: 'Вход свободный',
+      img: asset('img/photos/letniy-sad.jpg'), thumb: asset('img/photos/letniy-sad.jpg'), hours: 'Ежедневно 10:00–22:00', howTo: '15 мин от м. Гостиный двор', price: 'Вход свободный',
       description: 'Старейший сад Петербурга с мраморной скульптурой XVIII века.',
     },
   ],

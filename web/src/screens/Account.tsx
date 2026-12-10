@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BotAvatar, Icon } from '../components/Icon'
 import { ListItem, SiteFooter, TabBar } from '../components/common'
 import { promptInstall, useStore } from '../lib/store'
+import { asset } from '../lib/asset'
 import { levelNames, placeById, routes } from '../data/content'
 
 export function Favorites() {
@@ -89,7 +90,7 @@ export function Profile() {
           <button onClick={install}><Icon name="share" size={20} /><span className="grow">Установить приложение</span><Icon name="chevronRight" size={18} className="muted" /></button>
           <button onClick={() => { reset(); nav('/onboarding', { replace: true }) }}><Icon name="settings" size={20} /><span className="grow">Сбросить демо</span><Icon name="chevronRight" size={18} className="muted" /></button>
         </div>
-        <p className="muted" style={{ textAlign: 'center', fontSize: 12 }}>CultCode · MVP-прототип · Санкт-Петербург, 2026<br /><a className="pink" href="/img/photos/CREDITS.md" target="_blank" rel="noreferrer">Фото: Wikimedia Commons, лицензии CC</a></p>
+        <p className="muted" style={{ textAlign: 'center', fontSize: 12 }}>CultCode · MVP-прототип · Санкт-Петербург, 2026<br /><a className="pink" href={asset('img/photos/CREDITS.md')} target="_blank" rel="noreferrer">Фото: Wikimedia Commons, лицензии CC</a></p>
         </div>
         </div>
         </div>
