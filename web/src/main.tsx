@@ -12,6 +12,7 @@ import Assistant from './screens/Assistant'
 import Audio from './screens/Audio'
 import { Favorites, Profile } from './screens/Account'
 import { SiteHeader } from './components/common'
+import InstallPrompt from './components/InstallPrompt'
 
 function RequireOnboarding({ children }: { children: ReactNode }) {
   const { state } = useStore()
@@ -33,6 +34,7 @@ createRoot(document.getElementById('root')!).render(
         <div className="device">
           <div className="app">
             <Header />
+            <InstallPrompt />
             <Routes>
               <Route path="/onboarding" element={<Welcome />} />
               <Route path="/onboarding/interests" element={<Interests />} />

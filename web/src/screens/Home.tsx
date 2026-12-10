@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BotAvatar, Icon, type IconName } from '../components/Icon'
 import { PlaceCard, SiteFooter, TabBar } from '../components/common'
-import { canInstall, promptInstall } from '../lib/store'
 import { asset } from '../lib/asset'
 import { categories, places } from '../data/content'
 
@@ -12,7 +11,6 @@ const nearbyIds = ['fontanka', 'hollandia', 'erarta-loft', 'loft-lecture', 'coff
 export default function Home() {
   const nav = useNavigate()
   const [q, setQ] = useState('')
-  const [installable, setInstallable] = useState(canInstall())
   const nearby = places.filter((p) => nearbyIds.includes(p.id))
 
   return (
@@ -65,13 +63,6 @@ export default function Home() {
             <Icon name="chevronRight" size={20} className="mob-only" />
           </button>
 
-          {installable && (
-            <button className="install" onClick={async () => { await promptInstall(); setInstallable(false) }}>
-              <Icon name="share" size={20} className="pink" />
-              <span className="grow" style={{ textAlign: 'left' }}>Установите CultCode на главный экран</span>
-              <b className="pink">Установить</b>
-            </button>
-          )}
 
           <div className="section-title"><h4>Интересные места рядом</h4><Link to="/search">Все</Link></div>
           <div className="hscroll cards-grid">{nearby.map((p) => <PlaceCard key={p.id} p={p} />)}</div>

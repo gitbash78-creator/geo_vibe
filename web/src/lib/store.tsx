@@ -75,12 +75,5 @@ export function useStore() {
   return ctx
 }
 
-// Захват события установки PWA
-let deferredInstall: (Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> }) | null = null
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e as typeof deferredInstall })
-export const canInstall = () => !!deferredInstall
-export async function promptInstall() {
-  if (!deferredInstall) return false
-  await deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null
-  return true
-}
+// Установка PWA — в lib/install.ts (реэкспорт для старых импортов)
+export { canInstall, promptInstall } from './install'

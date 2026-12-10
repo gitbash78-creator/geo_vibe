@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { BotAvatar, Icon } from '../components/Icon'
 import { ListItem, SiteFooter, TabBar } from '../components/common'
-import { promptInstall, useStore } from '../lib/store'
+import { useStore } from '../lib/store'
+import { openInstallPrompt } from '../lib/install'
 import { asset } from '../lib/asset'
 import { levelNames, placeById, routes } from '../data/content'
 
@@ -41,10 +42,7 @@ export function Profile() {
   const nav = useNavigate()
   const { state, toast, reset } = useStore()
   const soon = () => toast('Появится по дорожной карте (12–24 мес)')
-  const install = async () => {
-    if (!(await promptInstall()))
-      toast(/iPhone|iPad/.test(navigator.userAgent) ? 'Safari → «Поделиться» → «На экран Домой»' : 'Меню браузера → «Установить приложение»')
-  }
+  const install = openInstallPrompt
   return (
     <>
       <div className="screen with-nav">
