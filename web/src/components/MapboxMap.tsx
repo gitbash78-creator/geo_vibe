@@ -1,5 +1,5 @@
 // Обёртка над Mapbox GL JS v3. Координаты в данных — [lat, lng], Mapbox ждёт [lng, lat].
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
@@ -47,6 +47,8 @@ export default function MapboxMap({ center, zoom, markers, line, fit, fitPadding
   const lineRef = useRef<LatLng[] | undefined>(line)
   lineRef.current = line
   const ready = useRef(false) // стиль загружен — можно добавлять слои
+  // Если карта не поднялась (нет токена, нет WebGL, токен отклонён) — показываем заглушку, а не роняем приложение
+  const [failed, setFailed] = useState<null | 'token' | 'init'>(mapboxgl.accessToken ? null : 'token')
 
   // Линия маршрута: GeoJSON-слой; пересоздаётся после смены стиля
   const drawLine = () => {
@@ -65,8 +67,10 @@ export default function MapboxMap({ center, zoom, markers, line, fit, fitPadding
   }
 
   useEffect(() => {
-    if (!box.current) return
-    const m = new mapboxgl.Map({
+    if (!box.current || !mapboxgl.accessToken) return
+    let m: mapboxgl.Map
+    try {
+      m = new mapboxgl.Map({
       container: box.current,
       style: STYLES[styleKey],
       center: toLngLat(center),
@@ -77,6 +81,15 @@ export default function MapboxMap({ center, zoom, markers, line, fit, fitPadding
       cooperativeGestures: false,
       pitchWithRotate: false,
       dragRotate: false,
+      })
+    } catch (e) {
+      console.error('Mapbox init failed', e)
+      setFailed('init')
+      return
+    }
+    m.on('error', (e) => {
+      const status = (e.error as { status?: number } | undefined)?.status
+      if (status === 401 || status === 403) setFailed('token')
     })
     m.touchZoomRotate.disableRotation()
     map.current = m
@@ -137,5 +150,16 @@ export default function MapboxMap({ center, zoom, markers, line, fit, fitPadding
     map.current?.setStyle(STYLES[styleKey])
   }, [styleKey])
 
-  return <div ref={box} id={id} className={className} />
+  return (
+    <div ref={box} id={id} className={className}>
+      {failed && (
+        <div className="map-fallback">
+          <b>Карта временно недоступна</b>
+          <span>{failed === 'token'
+            ? 'Не задан или отклонён токен Mapbox. Список мест и маршруты работают.'
+            : 'Браузер не поддерживает WebGL. Список мест и маршруты работают.'}</span>
+        </div>
+      )}
+    </div>
+  )
 }
